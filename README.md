@@ -24,3 +24,6 @@ Production: `npm run build`, then `npm run preview`.
 - Browser localStorage persistence; no server or account required.
 
 Progress is specific to the browser and origin. Clearing site data removes it. This version is a web app, not an installable PWA. Training improves practice-task performance; broader cognitive benefits are not guaranteed.
+
+## v1.1.0 update
+Copy the files in this update over the v1.0.0 project, retaining engine.ts, index.html and tsconfig.json. Run npm install and npm run dev. Speed math and reaction records are stored separately in ms-speed-records; the original dashboard counts original exercises only. Reaction measurements include device/browser latency. Switching tabs abandons the current speed/reaction session.
