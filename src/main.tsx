@@ -10,6 +10,7 @@ import {
   type Question,
 } from "./engine";
 import "./style.css";
+import { AdvancedMemory } from "./AdvancedMemory";
 import { SpeedTraining } from "./SpeedTraining";
 type Result = {
   mode: Mode;
@@ -36,11 +37,12 @@ function save(key: string, value: unknown) {
 const day = (date: Date) => date.toLocaleDateString("en-CA");
 function App() {
   const [mode, setMode] = useState<Mode>("math"),
-    [page, setPage] = useState<"train" | "progress" | "speed" | "reaction">(
-      "train",
-    ),
+    [page, setPage] = useState<
+      "train" | "progress" | "speed" | "reaction" | "sequence" | "matching"
+    >("train"),
     [level, setLevel] = useState<Level>("Easy"),
     [op, setOp] = useState<Operation>("Mixed");
+  const [adaptive, setAdaptive] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle"),
     [q, setQ] = useState<Question | null>(null),
     [round, setRound] = useState(0),
@@ -81,8 +83,23 @@ function App() {
     best = Math.max(best, streak);
   }
   function next(n: number) {
+    let target = level;
+    if (adaptive && n > 1) {
+      const recent = results.filter((r) => r.mode === mode).slice(-3);
+      if (recent.length === 3) {
+        const levels: Level[] = ["Easy", "Medium", "Hard"];
+        const delta = recent.every((r) => r.correct)
+          ? 1
+          : recent.filter((r) => !r.correct).length >= 2
+            ? -1
+            : 0;
+        target =
+          levels[Math.max(0, Math.min(2, levels.indexOf(level) + delta))];
+        setLevel(target);
+      }
+    }
     setRound(n);
-    setQ(generate(mode, level, op));
+    setQ(generate(mode, target, op));
     setValue("");
     setTiles([]);
     setRemaining(mode === "word" ? 7 : 5);
@@ -194,6 +211,24 @@ function App() {
           Reaction
         </button>
         <button
+          className={page === "sequence" ? "active" : ""}
+          onClick={() => {
+            setPage("sequence");
+            setPhase("idle");
+          }}
+        >
+          Sequence
+        </button>
+        <button
+          className={page === "matching" ? "active" : ""}
+          onClick={() => {
+            setPage("matching");
+            setPhase("idle");
+          }}
+        >
+          Matching
+        </button>
+        <button
           className={page === "progress" ? "active" : ""}
           onClick={() => {
             setPage("progress");
@@ -204,7 +239,9 @@ function App() {
         </button>
       </nav>
       <section className="panel">
-        {page === "speed" || page === "reaction" ? (
+        {page === "sequence" || page === "matching" ? (
+          <AdvancedMemory key={page} kind={page} />
+        ) : page === "speed" || page === "reaction" ? (
           <SpeedTraining key={page} kind={page} />
         ) : page === "progress" ? (
           <>
@@ -287,6 +324,14 @@ function App() {
                     ))}
                   </select>
                 )}
+                <label className="adaptive">
+                  <input
+                    type="checkbox"
+                    checked={adaptive}
+                    onChange={(e) => setAdaptive(e.target.checked)}
+                  />{" "}
+                  Adaptive difficulty
+                </label>
                 <div className="actions">
                   <button
                     className="primary"

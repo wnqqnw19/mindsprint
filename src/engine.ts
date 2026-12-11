@@ -1,4 +1,4 @@
-export type Mode = "math" | "number" | "word" | "visual";
+export type Mode = "math" | "number" | "reverse" | "word" | "visual";
 export type Level = "Easy" | "Medium" | "Hard";
 export type Operation =
   | "Mixed"
@@ -20,6 +20,11 @@ export const modes: Record<
     name: "Number memory",
     icon: "123",
     description: "Recall digits in their original order.",
+  },
+  reverse: {
+    name: "Reverse numbers",
+    icon: "321",
+    description: "Memorize digits and enter them in reverse order.",
   },
   word: {
     name: "Word recall",
@@ -58,6 +63,12 @@ export function generate(
     prompt = answer =
       String(rand(1, 9)) +
       Array.from({ length: [3, 5, 8][d] }, () => rand(0, 9)).join("");
+  if (mode === "reverse") {
+    prompt =
+      String(rand(1, 9)) +
+      Array.from({ length: [3, 5, 8][d] }, () => rand(0, 9)).join("");
+    answer = prompt.split("").reverse().join("");
+  }
   if (mode === "word") {
     const list = sample(words, [3, 5, 7][d]);
     prompt = list.join(" · ");
@@ -114,7 +125,8 @@ export function check(
   if (!value.trim()) return false;
   if (mode === "math")
     return /^\d+$/.test(value.trim()) && Number(value) === Number(q.answer);
-  if (mode === "number") return value.replace(/\s/g, "") === q.answer;
+  if (mode === "number" || mode === "reverse")
+    return value.replace(/\s/g, "") === q.answer;
   return (
     value
       .toLowerCase()

@@ -27,3 +27,8 @@ Progress is specific to the browser and origin. Clearing site data removes it. T
 
 ## v1.1.0 update
 Copy the files in this update over the v1.0.0 project, retaining engine.ts, index.html and tsconfig.json. Run npm install and npm run dev. Speed math and reaction records are stored separately in ms-speed-records; the original dashboard counts original exercises only. Reaction measurements include device/browser latency. Switching tabs abandons the current speed/reaction session.
+
+# MindSprint v1.2.0 update
+Apply over v1.1.0. Copy package.json and src/ files into the existing project. Keep SpeedTraining.tsx, index.html and tsconfig.json. Run npm install, npm run dev, and npm run build.
+
+New: reverse number recall, sequence recall, matching cards, optional adaptive difficulty for core training. Adaptive mode checks the last three attempts in the selected exercise: three correct raises one level; two or more incorrect lowers one level. Levels are bounded. Advanced games save separate personal records by difficulty; existing storage keys remain unchanged. Advanced records appear in their own pages, not aggregate dashboard statistics.

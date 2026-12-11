@@ -278,3 +278,29 @@ footer progress {
 .speed-training h2 {
   margin-top: 12px;
 }
+
+.adaptive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.adaptive input {
+  width: auto;
+  accent-color: var(--accent);
+}
+.advanced-grid {
+  max-width: 320px;
+}
+.advanced-grid button {
+  font-size: 28px;
+  font-weight: 700;
+}
+.advanced-grid .revealed {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
