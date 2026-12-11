@@ -2,6 +2,10 @@
 
 A local brain-training web app with mental arithmetic, digit recall, word recall and visual memory exercises.
 
+## Dashboard design
+
+![MindSprint dashboard design showing the training modes, daily goals, and progress](docs/dashboard-design.png)
+
 ## Windows desktop app
 
 Run the `MindSprint-Setup-1.0.0-x64.exe` installer, then open MindSprint from the Start menu. The desktop app works offline and keeps its progress in its own local profile. Existing progress in the web version stays in that browser.
