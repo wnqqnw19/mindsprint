@@ -1,0 +1,23 @@
+{
+  "appId": "com.mindsprint.desktop",
+  "productName": "MindSprint",
+  "artifactName": "MindSprint-Setup-${version}-${arch}.${ext}",
+  "directories": { "output": "release" },
+  "files": ["desktop/main.cjs", "dist/**/*"],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false
+  },
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "signAndEditExecutable": false
+  },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "runAfterFinish": true
+  }
+}

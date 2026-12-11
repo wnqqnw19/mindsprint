@@ -1,1 +1,26 @@
-{"name":"mindsprint","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"},"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"@types/react":"^19.0.0","@types/react-dom":"^19.0.0","typescript":"^5.7.0","vite":"^6.0.0"}}
+{
+  "name": "mindsprint",
+  "version": "1.0.0",
+  "description": "Offline brain-training exercises",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:windows": "npm run build && electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

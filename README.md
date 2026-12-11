@@ -2,13 +2,19 @@
 
 A local brain-training web app with mental arithmetic, digit recall, word recall and visual memory exercises.
 
+## Windows desktop app
+
+Run the `MindSprint-Setup-1.0.0-x64.exe` installer, then open MindSprint from the Start menu. The desktop app works offline and keeps its progress in its own local profile. Existing progress in the web version stays in that browser.
+
+To rebuild the Windows x64 installer from source, run `npm install` and `npm run build:windows` on Windows. The installer is written to `release/`.
+
 ## Getting started
 
 Install Node.js 22 LTS or newer, then run:
 
 ```bash
 npm install
-npm run dev
+npm run dev -- --host 127.0.0.1
 ```
 
 Open the URL printed by Vite (normally http://localhost:5173).
@@ -23,7 +29,7 @@ Production: `npm run build`, then `npm run preview`.
 - Responsive layout and persistent light/dark preference.
 - Browser localStorage persistence; no server or account required.
 
-Progress is specific to the browser and origin. Clearing site data removes it. This version is a web app, not an installable PWA. Training improves practice-task performance; broader cognitive benefits are not guaranteed.
+Web progress is specific to the browser and origin. Clearing site data removes it. Training improves practice-task performance; broader cognitive benefits are not guaranteed.
 
 ## v1.1.0 update
 Copy the files in this update over the v1.0.0 project, retaining engine.ts, index.html and tsconfig.json. Run npm install and npm run dev. Speed math and reaction records are stored separately in ms-speed-records; the original dashboard counts original exercises only. Reaction measurements include device/browser latency. Switching tabs abandons the current speed/reaction session.
