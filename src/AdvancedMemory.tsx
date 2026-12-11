@@ -40,6 +40,7 @@ export function AdvancedMemory({ kind }: { kind: Kind }) {
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(records));
+      window.dispatchEvent(new Event("mindsprint:records"));
     } catch {}
   }, [key, records]);
   useEffect(() => {

@@ -33,14 +33,14 @@ export function SpeedTraining({ kind }: { kind: "speed" | "reaction" }) {
     counts = useRef({ score: 0, attempts: 0 }),
     finished = useRef(false);
   function record(item: RecordItem) {
-    setRecords((old) => {
-      const next = [...old, item];
-      try {
-        localStorage.setItem("ms-speed-records", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    setRecords((old) => [...old, item]);
   }
+  useEffect(() => {
+    try {
+      localStorage.setItem("ms-speed-records", JSON.stringify(records));
+      window.dispatchEvent(new Event("mindsprint:records"));
+    } catch {}
+  }, [records]);
   function finish() {
     if (finished.current) return;
     finished.current = true;

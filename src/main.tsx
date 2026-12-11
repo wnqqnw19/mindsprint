@@ -12,13 +12,8 @@ import {
 import "./style.css";
 import { AdvancedMemory } from "./AdvancedMemory";
 import { SpeedTraining } from "./SpeedTraining";
-type Result = {
-  mode: Mode;
-  level: Level;
-  correct: boolean;
-  seconds: number;
-  date: string;
-};
+import { Dashboard, TrainingTitle, day, type Training, type Result } from "./Dashboard";
+import "./dashboard.css";
 type Phase = "idle" | "show" | "answer" | "feedback" | "done";
 function load<T>(key: string, fallback: T): T {
   try {
@@ -34,11 +29,10 @@ function save(key: string, value: unknown) {
     /* storage unavailable */
   }
 }
-const day = (date: Date) => date.toLocaleDateString("en-CA");
 function App() {
   const [mode, setMode] = useState<Mode>("math"),
     [page, setPage] = useState<
-      "train" | "progress" | "speed" | "reaction" | "sequence" | "matching"
+      "train" | "speed" | "reaction" | "sequence" | "matching"
     >("train"),
     [level, setLevel] = useState<Level>("Easy"),
     [op, setOp] = useState<Operation>("Mixed");
@@ -56,7 +50,7 @@ function App() {
       load("ms-results", []),
     ),
     [theme, setTheme] = useState<"light" | "dark">(() =>
-      load("ms-theme", "light"),
+      load("ms-theme", "dark"),
     );
   useEffect(() => save("ms-results", results), [results]);
   useEffect(() => {
@@ -74,13 +68,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [phase, remaining]);
   const total = results.length,
-    correct = results.filter((r) => r.correct).length,
-    today = results.filter((r) => r.date === day(new Date())).length;
-  let best = 0,
-    streak = 0;
+    correct = results.filter((r) => r.correct).length;
+  let streak = 0;
   for (const r of results) {
     streak = r.correct ? streak + 1 : 0;
-    best = Math.max(best, streak);
   }
   function next(n: number) {
     let target = level;
@@ -106,9 +97,14 @@ function App() {
     setStarted(Date.now());
     setPhase(mode === "math" ? "answer" : "show");
   }
-  function navigate(m: Mode) {
-    setMode(m);
-    setPage("train");
+  function navigate(m: Training) {
+    if (m === "speed" || m === "reaction" || m === "sequence" || m === "matching") {
+      setPage(m);
+    } else {
+      if (page === "train" && mode === m) return;
+      setMode(m);
+      setPage("train");
+    }
     setPhase("idle");
     setRound(0);
   }
@@ -127,6 +123,7 @@ function App() {
         correct: result,
         seconds: (Date.now() - started) / 1000,
         date: day(new Date()),
+        completedSession: round === 10,
       },
     ]);
     setPhase("feedback");
@@ -155,99 +152,13 @@ function App() {
     );
   }
   return (
-    <main>
-      <header>
-        <div className="brand">
-          <span className="logo">✦</span>
-          <div>
-            <h1>MindSprint</h1>
-            <p>Train your brain, one day at a time.</p>
-          </div>
-        </div>
-        <button
-          onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-        >
-          {theme === "light" ? "☾ Dark" : "☀ Light"}
-        </button>
-      </header>
-      <section className="stats">
-        {[
-          ["Total score", correct * 10],
-          ["Accuracy", total ? `${Math.round((correct / total) * 100)}%` : "—"],
-          ["Best streak", best],
-        ].map(([label, v]) => (
-          <article key={label}>
-            <small>{label}</small>
-            <strong>{v}</strong>
-          </article>
-        ))}
-      </section>
-      <nav>
-        {(Object.keys(modes) as Mode[]).map((m) => (
-          <button
-            key={m}
-            className={page === "train" && mode === m ? "active" : ""}
-            onClick={() => navigate(m)}
-          >
-            {modes[m].name}
-          </button>
-        ))}
-        <button
-          className={page === "speed" ? "active" : ""}
-          onClick={() => {
-            setPage("speed");
-            setPhase("idle");
-          }}
-        >
-          Speed math
-        </button>
-        <button
-          className={page === "reaction" ? "active" : ""}
-          onClick={() => {
-            setPage("reaction");
-            setPhase("idle");
-          }}
-        >
-          Reaction
-        </button>
-        <button
-          className={page === "sequence" ? "active" : ""}
-          onClick={() => {
-            setPage("sequence");
-            setPhase("idle");
-          }}
-        >
-          Sequence
-        </button>
-        <button
-          className={page === "matching" ? "active" : ""}
-          onClick={() => {
-            setPage("matching");
-            setPhase("idle");
-          }}
-        >
-          Matching
-        </button>
-        <button
-          className={page === "progress" ? "active" : ""}
-          onClick={() => {
-            setPage("progress");
-            setPhase("idle");
-          }}
-        >
-          Progress
-        </button>
-      </nav>
-      <section className="panel">
-        {page === "sequence" || page === "matching" ? (
-          <AdvancedMemory key={page} kind={page} />
-        ) : page === "speed" || page === "reaction" ? (
-          <SpeedTraining key={page} kind={page} />
-        ) : page === "progress" ? (
+    <Dashboard selected={page === "train" ? mode : page} onSelect={navigate} results={results}
+      settings={<label className="setting-label">Appearance <select value={theme} onChange={(event) => setTheme(event.target.value === "light" ? "light" : "dark")}><option value="dark">Dark</option><option value="light">Light</option></select></label>}
+      analytics={(
           <>
-            <h2>Your progress</h2>
+            <h2>Training Analytics</h2>
             <p>
-              {total} exercises completed · {correct} correct
+              {total} practice rounds completed · {correct} correct
             </p>
             <div className="reports">
               {(Object.keys(modes) as Mode[]).map((m) => {
@@ -278,37 +189,37 @@ function App() {
             </div>
             <button
               onClick={() => {
-                if (window.confirm("Delete all training history?"))
+                if (window.confirm("Delete practice round history?"))
                   setResults([]);
               }}
             >
-              Reset progress
+              Reset practice history
             </button>
           </>
+      )}>
+      <section className={`panel training-panel${page === "train" && phase === "idle" ? " setup-panel" : ""}`} aria-label="Training exercise">
+        {page === "sequence" || page === "matching" ? (
+          <AdvancedMemory key={page} kind={page} />
+        ) : page === "speed" || page === "reaction" ? (
+          <SpeedTraining key={page} kind={page} />
         ) : (
           <>
-            <div className="controls">
-              <span>
-                {phase === "idle" ? "Practice mode" : `Round ${round} / 10`}
-              </span>
-              <select
+            {phase !== "idle" && <div className="controls"><span>{modes[mode].name} · Round {round} / 10</span><span>{level}</span></div>}
+            {phase === "idle" && (
+              <>
+                <TrainingTitle mode={mode} />
+                <div className="setup-controls">
+                <label className="setting-label">Difficulty<select
                 aria-label="Difficulty"
                 value={level}
-                disabled={phase !== "idle"}
                 onChange={(e) => setLevel(e.target.value as Level)}
               >
                 {["Easy", "Medium", "Hard"].map((l) => (
                   <option key={l}>{l}</option>
                 ))}
-              </select>
-            </div>
-            {phase === "idle" && (
-              <>
-                <div className="symbol">{modes[mode].icon}</div>
-                <h2>{modes[mode].name}</h2>
-                <p>{modes[mode].description}</p>
+              </select></label>
                 {mode === "math" && (
-                  <select
+                  <label className="setting-label">Operation<select
                     aria-label="Operation"
                     value={op}
                     onChange={(e) => setOp(e.target.value as Operation)}
@@ -322,7 +233,7 @@ function App() {
                     ].map((o) => (
                       <option key={o}>{o}</option>
                     ))}
-                  </select>
+                  </select></label>
                 )}
                 <label className="adaptive">
                   <input
@@ -332,7 +243,7 @@ function App() {
                   />{" "}
                   Adaptive difficulty
                 </label>
-                <div className="actions">
+                <div className="setup-start">
                   <button
                     className="primary"
                     onClick={() => {
@@ -340,10 +251,10 @@ function App() {
                       next(1);
                     }}
                   >
-                    Start training →
+                    <span aria-hidden="true">▶</span> Start Training
                   </button>
-                </div>
-                <p>10 rounds per session</p>
+                  <small>10 rounds per session</small>
+                </div></div>
               </>
             )}
             {phase === "show" && (
@@ -451,11 +362,7 @@ function App() {
           </>
         )}
       </section>
-      <footer>
-        <span>Daily goal · {Math.min(today, 20)}/20 exercises</span>
-        <progress max={20} value={Math.min(today, 20)} />
-      </footer>
-    </main>
+    </Dashboard>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
